@@ -1,3 +1,4 @@
+
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
@@ -30,6 +31,7 @@ const protect = async (req, res, next) => {
       name: user.name,
       email: user.email,
       role: user.role,
+      department: user.department || null,
     };
 
     next();

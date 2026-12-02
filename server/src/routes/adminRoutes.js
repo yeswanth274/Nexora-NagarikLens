@@ -10,15 +10,21 @@ const {
   getDashboardStats,
 } = require("../controllers/adminController");
 
+const {
+  createDepartmentUser,
+} = require("../controllers/adminDepartmentController");
+
 const { protect } = require("../middleware/authMiddleware");
 const { adminOnly } = require("../middleware/adminMiddleware");
 
-// Every route requires authentication and admin privileges.
 router.use(protect);
 router.use(adminOnly);
 
 // Dashboard statistics
 router.get("/dashboard/stats", getDashboardStats);
+
+// Create department accounts
+router.post("/departments/users", createDepartmentUser);
 
 // Complaint management
 router.get("/complaints", getAllComplaints);

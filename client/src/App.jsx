@@ -12,35 +12,68 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ReportIssue from "./pages/ReportIssue";
 import AdminDashboard from "./pages/AdminDashboard";
+import DepartmentDashboard from "./pages/DepartmentDashboard";
+import DepartmentManagement from "./pages/DepartmentManagement";
 
 import {
   AuthProvider,
   useAuth,
 } from "./context/AuthContext";
 
+function LoadingScreen() {
+  return <p className="loading-screen">Loading...</p>;
+}
+
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return <p className="loading-screen">Loading...</p>;
-  }
+  if (loading) return <LoadingScreen />;
 
   return user ? children : <Navigate to="/login" replace />;
+}
+
+function RoleDashboard() {
+  const { user, loading } = useAuth();
+
+  if (loading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login" replace />;
+
+  if (user.role === "admin") {
+    return <Navigate to="/admin" replace />;
+  }
+
+  if (user.role === "department") {
+    return <Navigate to="/department" replace />;
+  }
+
+  return <Dashboard />;
 }
 
 function AdminRoute({ children }) {
   const { user, loading } = useAuth();
 
-  if (loading) {
-    return <p className="loading-screen">Loading...</p>;
-  }
-
-  if (!user) {
-    return <Navigate to="/login" replace />;
-  }
+  if (loading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login" replace />;
 
   if (user.role !== "admin") {
-    return <Navigate to="/dashboard" replace />;
+    return user.role === "department"
+      ? <Navigate to="/department" replace />
+      : <Navigate to="/dashboard" replace />;
+  }
+
+  return children;
+}
+
+function DepartmentRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) return <LoadingScreen />;
+  if (!user) return <Navigate to="/login" replace />;
+
+  if (user.role !== "department") {
+    return user.role === "admin"
+      ? <Navigate to="/admin" replace />
+      : <Navigate to="/dashboard" replace />;
   }
 
   return children;
@@ -58,7 +91,7 @@ function AppRoutes() {
         path="/dashboard"
         element={
           <ProtectedRoute>
-            <Dashboard />
+            <RoleDashboard />
           </ProtectedRoute>
         }
       />
@@ -78,6 +111,24 @@ function AppRoutes() {
           <AdminRoute>
             <AdminDashboard />
           </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/departments"
+        element={
+          <AdminRoute>
+            <DepartmentManagement />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/department"
+        element={
+          <DepartmentRoute>
+            <DepartmentDashboard />
+          </DepartmentRoute>
         }
       />
 

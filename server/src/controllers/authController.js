@@ -1,3 +1,4 @@
+
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -10,7 +11,7 @@ const createToken = (userId) => {
   );
 };
 
-// REGISTER
+// REGISTER CITIZEN
 exports.register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
@@ -22,16 +23,28 @@ exports.register = async (req, res) => {
       });
     }
 
-    if (name.trim().length < 2 || name.trim().length > 60) {
+    if (
+      typeof name !== "string" ||
+      name.trim().length < 2 ||
+      name.trim().length > 60
+    ) {
       return res.status(400).json({
         success: false,
         message: "Name must be between 2 and 60 characters",
       });
     }
 
+    if (typeof email !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Enter a valid email address",
+      });
+    }
+
     const normalizedEmail = email.trim().toLowerCase();
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
     if (!emailPattern.test(normalizedEmail)) {
       return res.status(400).json({
         success: false,
@@ -39,14 +52,16 @@ exports.register = async (req, res) => {
       });
     }
 
-    if (password.length < 8) {
+    if (typeof password !== "string" || password.length < 8) {
       return res.status(400).json({
         success: false,
         message: "Password must contain at least 8 characters",
       });
     }
 
-    const existingUser = await User.findOne({ email: normalizedEmail });
+    const existingUser = await User.findOne({
+      email: normalizedEmail,
+    });
 
     if (existingUser) {
       return res.status(409).json({
@@ -75,6 +90,7 @@ exports.register = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        department: user.department || null,
       },
     });
   } catch (error) {
@@ -86,6 +102,7 @@ exports.register = async (req, res) => {
     }
 
     console.error("Registration error:", error.message);
+
     return res.status(500).json({
       success: false,
       message: "Server error during registration",
@@ -98,7 +115,12 @@ exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password
+    ) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required",
@@ -136,10 +158,12 @@ exports.login = async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        department: user.department || null,
       },
     });
   } catch (error) {
     console.error("Login error:", error.message);
+
     return res.status(500).json({
       success: false,
       message: "Server error during login",

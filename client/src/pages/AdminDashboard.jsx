@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 import API from "../api/axios";
 import { useAuth } from "../context/AuthContext";
@@ -52,7 +53,6 @@ function StatCard({ title, value, icon: Icon, color }) {
       <div className="flex items-center justify-between">
         <div>
           <p className="text-sm text-slate-500">{title}</p>
-
           <h2 className="mt-2 text-3xl font-bold text-slate-900">
             {value ?? 0}
           </h2>
@@ -135,7 +135,6 @@ export default function AdminDashboard() {
       );
 
       setDepartmentDrafts(drafts);
-
     } catch (err) {
       console.error("Admin dashboard error:", err);
 
@@ -143,7 +142,6 @@ export default function AdminDashboard() {
         err.response?.data?.message ||
           "Unable to load admin dashboard. Please try again."
       );
-
     } finally {
       setLoading(false);
     }
@@ -163,7 +161,6 @@ export default function AdminDashboard() {
       });
 
       await loadDashboard();
-
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -192,7 +189,6 @@ export default function AdminDashboard() {
       );
 
       await loadDashboard();
-
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -226,7 +222,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-
       {/* HEADER */}
       <header className="sticky top-0 z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-5 py-4">
@@ -247,7 +242,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <div className="hidden text-right sm:block">
               <p className="text-sm font-semibold text-slate-800">
                 {user?.name}
@@ -257,6 +252,18 @@ export default function AdminDashboard() {
                 Administrator
               </p>
             </div>
+
+            {/* MANAGE DEPARTMENTS BUTTON */}
+            <Link
+              to="/admin/departments"
+              className="flex items-center gap-2 rounded-lg bg-blue-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-blue-700"
+              title="Manage department accounts"
+            >
+              <Building2 size={17} />
+              <span className="hidden sm:inline">
+                Manage Departments
+              </span>
+            </Link>
 
             <button
               onClick={loadDashboard}

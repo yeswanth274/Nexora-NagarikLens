@@ -10,6 +10,7 @@ const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
 const complaintRoutes = require("./routes/complaintRoutes");
 const adminRoutes = require("./routes/adminRoutes");
+const departmentRoutes = require("./routes/departmentRoutes");
 
 const app = express();
 
@@ -31,12 +32,17 @@ app.get("/api/health", (req, res) => {
   });
 });
 
-// Existing citizen and authentication routes
+
+
+// Authentication and citizen routes
 app.use("/api/auth", authRoutes);
 app.use("/api/complaints", complaintRoutes);
 
 // Admin routes
 app.use("/api/admin", adminRoutes);
+
+// Department routes
+app.use("/api/department", departmentRoutes);
 
 const PORT = process.env.PORT || 5000;
 

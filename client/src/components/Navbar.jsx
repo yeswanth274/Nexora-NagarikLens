@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   LayoutDashboard,
   LogOut,
+  Building2,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
@@ -29,7 +30,6 @@ export default function Navbar() {
     <nav className="navbar">
       <Link to="/" className="brand" onClick={closeMenu}>
         <ShieldCheck size={30} />
-
         <span>
           Nagarik
           <span className="brand-accent">Lens</span>
@@ -46,25 +46,17 @@ export default function Navbar() {
             </a>
             <a href="/#about" onClick={closeMenu}>About</a>
 
-            <Link
-              to="/login"
-              className="nav-login"
-              onClick={closeMenu}
-            >
+            <Link to="/login" className="nav-login" onClick={closeMenu}>
               Login
             </Link>
 
-            <Link
-              to="/register"
-              className="nav-button"
-              onClick={closeMenu}
-            >
+            <Link to="/register" className="nav-button" onClick={closeMenu}>
               Get Started
             </Link>
           </>
         )}
 
-        {user && user.role === "citizen" && (
+        {user?.role === "citizen" && (
           <>
             <Link to="/dashboard" onClick={closeMenu}>
               Dashboard
@@ -74,41 +66,44 @@ export default function Navbar() {
               Report Issue
             </Link>
 
-            <button
-              className="nav-login"
-              onClick={handleLogout}
-            >
+            <button className="nav-login" onClick={handleLogout}>
               <LogOut size={16} />
               Logout
             </button>
           </>
         )}
 
-        {user && user.role === "admin" && (
+        {user?.role === "admin" && (
           <>
             <Link to="/admin" onClick={closeMenu}>
               <LayoutDashboard size={16} />
               Admin Dashboard
             </Link>
 
-            <button
-              className="nav-login"
-              onClick={handleLogout}
-            >
+            <Link to="/admin/departments" onClick={closeMenu}>
+              <Building2 size={16} />
+              Departments
+            </Link>
+
+            <button className="nav-login" onClick={handleLogout}>
               <LogOut size={16} />
               Logout
             </button>
           </>
         )}
 
-        {user && user.role === "department" && (
-          <button
-            className="nav-login"
-            onClick={handleLogout}
-          >
-            <LogOut size={16} />
-            Logout
-          </button>
+        {user?.role === "department" && (
+          <>
+            <Link to="/department" onClick={closeMenu}>
+              <Building2 size={16} />
+              Department Dashboard
+            </Link>
+
+            <button className="nav-login" onClick={handleLogout}>
+              <LogOut size={16} />
+              Logout
+            </button>
+          </>
         )}
       </div>
 
