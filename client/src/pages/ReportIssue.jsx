@@ -75,102 +75,116 @@ export default function ReportIssue() {
     setImage(selectedImage);
   };
 
-  const captureLocation = () => {
-    setError("");
-    setLocationMessage("");
+  
+const captureLocation = () => {
+  setError("");
+  setLocationMessage("");
 
-    if (!navigator.geolocation) {
-      setError("Geolocation is not supported by this browser.");
-      return;
-    }
+  if (!navigator.geolocation) {
+    setError("Geolocation is not supported by this browser.");
+    return;
+  }
 
-    setLocationLoading(true);
+  setLocationLoading(true);
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
+  navigator.geolocation.getCurrentPosition(
+    async (position) => {
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
 
-        // Save the GPS coordinates first.
-        setForm((previous) => ({
-          ...previous,
-          latitude: String(latitude),
-          longitude: String(longitude),
-        }));
+      setForm((previous) => ({
+        ...previous,
+        latitude: String(latitude),
+        longitude: String(longitude),
+      }));
 
-        try {
-          // Convert GPS coordinates into a readable address.
-          const params = new URLSearchParams({
-            latitude: String(latitude),
-            longitude: String(longitude),
-            localityLanguage: "en",
-          });
+      try {
+        const params = new URLSearchParams({
+          format: "jsonv2",
+          lat: String(latitude),
+          lon: String(longitude),
+          zoom: "18",
+          addressdetails: "1",
+          "accept-language": "en",
+        });
 
-          const response = await fetch(
-            `https://api.bigdatacloud.net/data/reverse-geocode-client?${params.toString()}`
-          );
-
-          if (!response.ok) {
-            throw new Error("Address lookup failed.");
-          }
-
-          const data = await response.json();
-
-          const addressParts = [
-            data.localityName,
-            data.city,
-            data.principalSubdivision,
-            data.postcode,
-            data.countryName,
-          ].filter(
-            (value, index, array) =>
-              value &&
-              array.indexOf(value) === index
-          );
-
-          if (addressParts.length === 0) {
-            throw new Error("No readable address found.");
-          }
-
-          setForm((previous) => ({
-            ...previous,
-            address: addressParts.join(", "),
-          }));
-
-          setLocationMessage(
-            "GPS location and address captured successfully."
-          );
-        } catch (lookupError) {
-          console.error("Reverse geocoding error:", lookupError);
-
-          setLocationMessage(
-            "GPS captured successfully. Please enter the address manually."
-          );
-        } finally {
-          setLocationLoading(false);
-        }
-      },
-      (geoError) => {
-        const messages = {
-          1: "Location permission was denied. Allow location access in your browser.",
-          2: "Your current location is unavailable. Try again or enter coordinates manually.",
-          3: "Location request timed out. Please try again.",
-        };
-
-        setError(
-          messages[geoError.code] ||
-          "Unable to capture your location."
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/reverse?${params.toString()}`
         );
 
+        if (!response.ok) {
+          throw new Error("Address lookup failed.");
+        }
+
+        const data = await response.json();
+        const address = data.address || {};
+
+        const addressParts = [
+          address.house_number,
+          address.road,
+          address.neighbourhood,
+          address.suburb,
+          address.village,
+          address.town,
+          address.city,
+          address.county,
+          address.state,
+          address.postcode,
+          address.country,
+        ].filter(
+          (value, index, array) =>
+            value && array.indexOf(value) === index
+        );
+
+        const readableAddress =
+          addressParts.length > 0
+            ? addressParts.join(", ")
+            : data.display_name;
+
+        if (!readableAddress) {
+          throw new Error("No address found for these coordinates.");
+        }
+
+        setForm((previous) => ({
+          ...previous,
+          address: readableAddress,
+        }));
+
+        setLocationMessage(
+          "Detailed location address captured successfully."
+        );
+      } catch (lookupError) {
+        console.error("Address lookup error:", lookupError);
+
+        setLocationMessage(
+          "GPS captured. Please enter the street address manually."
+        );
+      } finally {
         setLocationLoading(false);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-        maximumAge: 0,
       }
-    );
-  };
+    },
+    (geoError) => {
+      const messages = {
+        1: "Location permission was denied. Allow location access in your browser.",
+        2: "Your current location is unavailable. Try again.",
+        3: "Location request timed out. Please try again.",
+      };
+
+      setError(
+        messages[geoError.code] ||
+        "Unable to capture your location."
+      );
+
+      setLocationLoading(false);
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0,
+    }
+  );
+};
+
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -451,9 +465,9 @@ export default function ReportIssue() {
           </button>
 
           <p className="report-note">
-            Your photograph and complaint details will be
-            stored securely for review.
-          </p>
+  Address lookup powered by OpenStreetMap contributors.
+  Address accuracy depends on available map data and GPS accuracy.
+</p>
         </form>
       </div>
     </div>
