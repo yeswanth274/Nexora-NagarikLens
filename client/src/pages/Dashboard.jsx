@@ -1,5 +1,13 @@
+
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import {
+  LogOut,
+  ShieldCheck,
+  PlusCircle,
+  ArrowRight,
+} from "lucide-react";
+import MyComplaints from "../components/MyComplaints";
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
@@ -13,21 +21,54 @@ export default function Dashboard() {
   return (
     <div className="dashboard-page">
       <header className="dashboard-header">
-        <h2>Nagarik<span>Lens</span></h2>
-        <button onClick={handleLogout}>Logout</button>
+        <Link to="/dashboard" className="dashboard-brand">
+          <ShieldCheck size={27} />
+          <h2>
+            Nagarik<span>Lens</span>
+          </h2>
+        </Link>
+
+        <button onClick={handleLogout}>
+          <LogOut size={17} />
+          Logout
+        </button>
       </header>
 
       <main className="dashboard-content">
-        <h1>Welcome, {user?.name}!</h1>
-        <p>You are successfully logged in to NagarikLens.</p>
+        <section className="dashboard-welcome">
+          <div>
+            <span className="dashboard-eyebrow">
+              CITIZEN DASHBOARD
+            </span>
 
-        <div className="dashboard-card">
-          <h3>Your civic dashboard</h3>
+            <h1>Welcome, {user?.name || "Citizen"}! 👋</h1>
+
+            <p>
+              Together, let's make our communities cleaner,
+              safer, and better.
+            </p>
+          </div>
+
+          <Link to="/report" className="report-dashboard-button">
+            <PlusCircle size={19} />
+            Report a New Issue
+          </Link>
+        </section>
+
+        <MyComplaints />
+
+        <section className="dashboard-card">
+          <h3>Make a Difference in Your Community</h3>
           <p>
-            Soon, you will be able to report issues, track complaints,
-            and view updates from your local authorities.
+            Every complaint helps bring attention to a civic
+            problem. Keep reporting and help create positive change.
           </p>
-        </div>
+
+          <Link to="/report" className="dashboard-action">
+            Report Another Issue
+            <ArrowRight size={18} />
+          </Link>
+        </section>
       </main>
     </div>
   );

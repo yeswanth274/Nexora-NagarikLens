@@ -1,3 +1,4 @@
+
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -20,8 +21,13 @@ export default function Login() {
     setLoading(true);
 
     try {
-      await login(form.email, form.password);
-      navigate("/dashboard");
+      const response = await login(form.email, form.password);
+
+      if (response.user.role === "admin") {
+        navigate("/admin", { replace: true });
+      } else {
+        navigate("/dashboard", { replace: true });
+      }
     } catch (err) {
       setError(
         err.response?.data?.message || "Unable to log in. Try again."
