@@ -26,12 +26,21 @@ const protect = async (req, res, next) => {
       });
     }
 
+    // Block deactivated accounts immediately
+    if (user.isActive === false) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been deactivated. Please contact the administrator.",
+      });
+    }
+
     req.user = {
       id: user._id,
       name: user.name,
       email: user.email,
       role: user.role,
       department: user.department || null,
+      isActive: user.isActive !== false,
     };
 
     next();

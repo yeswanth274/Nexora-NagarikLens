@@ -1,4 +1,5 @@
 
+const mongoose = require("mongoose");
 const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 
@@ -33,7 +34,6 @@ exports.createDepartmentUser = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(normalizedEmail)) {
@@ -80,6 +80,7 @@ exports.createDepartmentUser = async (req, res) => {
       password: hashedPassword,
       role: "department",
       department: department.trim(),
+      isActive: true,
     });
 
     return res.status(201).json({
@@ -91,6 +92,7 @@ exports.createDepartmentUser = async (req, res) => {
         email: user.email,
         role: user.role,
         department: user.department,
+        isActive: user.isActive,
       },
     });
   } catch (error) {
@@ -106,6 +108,139 @@ exports.createDepartmentUser = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Unable to create department account",
+    });
+  }
+};
+
+// ADMIN: GET ALL DEPARTMENT ACCOUNTS
+exports.getDepartmentUsers = async (req, res) => {
+  try {
+    const users = await User.find({ role: "department" })
+      .select("name email role department isActive createdAt")
+      .sort({ name: 1 })
+      .lean();
+
+    return res.status(200).json({
+      success: true,
+      count: users.length,
+      users,
+    });
+  } catch (error) {
+    console.error("Get department accounts error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to fetch department accounts",
+    });
+  }
+};
+
+// ADMIN: ACTIVATE OR DEACTIVATE A DEPARTMENT ACCOUNT
+exports.updateDepartmentUserStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { isActive } = req.body;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid department account ID",
+      });
+    }
+
+    if (typeof isActive !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "isActive must be true or false",
+      });
+    }
+
+    const user = await User.findOneAndUpdate(
+      {
+        _id: id,
+        role: "department",
+      },
+      {
+        $set: { isActive },
+      },
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("name email role department isActive");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Department account not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: isActive
+        ? "Department account activated successfully"
+        : "Department account deactivated successfully",
+      user,
+    });
+  } catch (error) {
+    console.error("Update department account status error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update department account status",
+    });
+  }
+};
+
+// ADMIN: RESET DEPARTMENT ACCOUNT PASSWORD
+exports.resetDepartmentUserPassword = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { newPassword } = req.body;
+
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid department account ID",
+      });
+    }
+
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < 8
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "New password must contain at least 8 characters",
+      });
+    }
+
+    const user = await User.findOne({
+      _id: id,
+      role: "department",
+    }).select("+password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "Department account not found",
+      });
+    }
+
+    user.password = await bcrypt.hash(newPassword, 12);
+    await user.save();
+
+    return res.status(200).json({
+      success: true,
+      message: "Department account password reset successfully",
+    });
+  } catch (error) {
+    console.error("Reset department password error:", error.message);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to reset department account password",
     });
   }
 };

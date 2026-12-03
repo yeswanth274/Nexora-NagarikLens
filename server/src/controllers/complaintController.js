@@ -207,7 +207,18 @@ exports.createComplaint = async (req, res) => {
       // Duplicate detection failure must not block submission.
     }
 
-    // 12. Save complaint in MongoDB
+    // 12. Create initial complaint timeline event
+    const initialTimeline = {
+      action: "Complaint Submitted",
+      description: "Complaint was successfully submitted by the citizen.",
+      status: "Submitted",
+      performedBy: req.user.id,
+      performedByName: req.user.name || "Citizen",
+      role: req.user.role || "citizen",
+      createdAt: new Date(),
+    };
+
+    // 13. Save complaint in MongoDB
     const complaint = await Complaint.create({
       title: title.trim(),
       description: description.trim(),
@@ -239,6 +250,9 @@ exports.createComplaint = async (req, res) => {
 
       aiAnalysis: savedAIAnalysis,
 
+      // Initial complaint history
+      timeline: [initialTimeline],
+
       reportedBy: req.user.id,
     });
 
@@ -247,7 +261,7 @@ exports.createComplaint = async (req, res) => {
       complaint.complaintId
     );
 
-    // 13. Send success response
+    // 14. Send success response
     return res.status(201).json({
       success: true,
       message: "Complaint submitted successfully",

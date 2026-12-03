@@ -2,6 +2,59 @@
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 
+const timelineSchema = new mongoose.Schema(
+  {
+    action: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+
+    description: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 500,
+    },
+
+    status: {
+      type: String,
+      enum: [
+        "Submitted",
+        "Under Review",
+        "In Progress",
+        "Resolved",
+        "Rejected",
+      ],
+      default: null,
+    },
+
+    performedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null,
+    },
+
+    performedByName: {
+      type: String,
+      default: "System",
+      trim: true,
+    },
+
+    role: {
+      type: String,
+      enum: ["citizen", "admin", "department", "system"],
+      default: "system",
+    },
+
+    createdAt: {
+      type: Date,
+      default: Date.now,
+    },
+  },
+  { _id: true }
+);
+
 const complaintSchema = new mongoose.Schema(
   {
     complaintId: {
@@ -83,8 +136,6 @@ const complaintSchema = new mongoose.Schema(
       default: "Medium",
     },
 
-    // Initial estimated public impact.
-    // Admins can update this after reviewing the complaint.
     publicImpact: {
       type: String,
       enum: ["Low", "Medium", "High", "Critical"],
@@ -158,44 +209,48 @@ const complaintSchema = new mongoose.Schema(
       },
     },
 
-
-duplicateInfo: {
-  isPossibleDuplicate: {
-    type: Boolean,
-    default: false,
-  },
-
-  matchCount: {
-    type: Number,
-    default: 0,
-  },
-
-  matches: [
-    {
-      complaint: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Complaint",
+    duplicateInfo: {
+      isPossibleDuplicate: {
+        type: Boolean,
+        default: false,
       },
 
-      similarityScore: {
+      matchCount: {
         type: Number,
-        min: 0,
-        max: 100,
+        default: 0,
       },
 
-      distanceMeters: {
-        type: Number,
-        min: 0,
+      matches: [
+        {
+          complaint: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Complaint",
+          },
+
+          similarityScore: {
+            type: Number,
+            min: 0,
+            max: 100,
+          },
+
+          distanceMeters: {
+            type: Number,
+            min: 0,
+          },
+        },
+      ],
+
+      checkedAt: {
+        type: Date,
+        default: null,
       },
     },
-  ],
 
-  checkedAt: {
-    type: Date,
-    default: null,
-  },
-},
-
+    // Complaint activity and status history
+    timeline: {
+      type: [timelineSchema],
+      default: [],
+    },
 
     reportedBy: {
       type: mongoose.Schema.Types.ObjectId,

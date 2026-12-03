@@ -12,6 +12,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import ReportIssue from "./pages/ReportIssue";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminComplaintMap from "./pages/AdminComplaintMap";
 import DepartmentDashboard from "./pages/DepartmentDashboard";
 import DepartmentManagement from "./pages/DepartmentManagement";
 
@@ -110,6 +111,15 @@ function AppRoutes() {
         element={
           <AdminRoute>
             <AdminDashboard />
+          </AdminRoute>
+        }
+      />
+
+      <Route
+        path="/admin/map"
+        element={
+          <AdminRoute>
+            <AdminComplaintMap />
           </AdminRoute>
         }
       />
