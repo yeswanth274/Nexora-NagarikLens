@@ -77,7 +77,7 @@ const startServer = async () => {
 
   app.listen(PORT, () => {
     console.log(`NagarikLens server running on port ${PORT}`);
-    console.log("Allowed frontend origins:", allowedOrigins);
+    
   });
 };
 

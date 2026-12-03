@@ -10,6 +10,7 @@ import {
   Clock3,
   RefreshCw,
   CheckCircle2,
+  CheckCircle,
   AlertTriangle,
   Users,
   Building2,
@@ -193,7 +194,7 @@ export default function AdminDashboard() {
     const department = departmentDrafts[id];
 
     if (!department || !department.trim()) {
-      setError("Please enter a department name.");
+      setError("Please select a department before assigning.");
       return;
     }
 
@@ -828,70 +829,71 @@ export default function AdminDashboard() {
 
                         {/* Department */}
                         <td className="px-5 py-5">
-                          <div className="w-48 space-y-2">
-                            <select
-                              value={
-                                DEPARTMENTS.includes(
-                                  departmentDrafts[complaint._id]
-                                )
-                                  ? departmentDrafts[complaint._id]
-                                  : "__custom__"
-                              }
-                              disabled={updatingId === complaint._id}
-                              onChange={(e) =>
-                                setDepartmentDrafts((previous) => ({
-                                  ...previous,
-                                  [complaint._id]:
-                                    e.target.value === "__custom__"
-                                      ? ""
-                                      : e.target.value,
-                                }))
-                              }
-                              className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs outline-none focus:border-emerald-500 disabled:opacity-50"
-                            >
-                              <option value="__custom__">
-                                Custom / Unassigned
-                              </option>
-
-                              {DEPARTMENTS.map((department) => (
-                                <option
-                                  key={department}
-                                  value={department}
+                          <div className="w-60 space-y-2">
+                            {complaint.department &&
+                            complaint.department !== "Unassigned" ? (
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-3">
+                                  <div className="flex min-w-0 items-center gap-2">
+                                    <Building2 size={17} className="shrink-0 text-emerald-700" />
+                                    <span className="truncate text-xs font-bold text-emerald-800">
+                                      {complaint.department}
+                                    </span>
+                                  </div>
+                                  <CheckCircle size={19} className="shrink-0 text-emerald-600" aria-label="Department assigned" />
+                                </div>
+                                <p className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-slate-500">
+                                  <CheckCircle2 size={13} className="text-emerald-600" />
+                                  Department assigned
+                                </p>
+                              </div>
+                            ) : (
+                              <>
+                                <label
+                                  htmlFor={`department-${complaint._id}`}
+                                  className="block text-xs font-semibold text-slate-600"
                                 >
-                                  {department}
-                                </option>
-                              ))}
-                            </select>
-
-                            <input
-                              type="text"
-                              value={
-                                departmentDrafts[complaint._id] || ""
-                              }
-                              onChange={(e) =>
-                                setDepartmentDrafts((previous) => ({
-                                  ...previous,
-                                  [complaint._id]: e.target.value,
-                                }))
-                              }
-                              placeholder="Department name"
-                              maxLength={100}
-                              disabled={updatingId === complaint._id}
-                              className="w-full rounded-xl border border-slate-200 bg-white p-2.5 text-xs outline-none focus:border-emerald-500 disabled:opacity-50"
-                            />
-
-                            <button
-                              type="button"
-                              onClick={() =>
-                                handleDepartmentUpdate(complaint._id)
-                              }
-                              disabled={updatingId === complaint._id}
-                              className="w-full rounded-xl bg-emerald-700 px-3 py-2.5 text-xs font-bold text-white transition-colors hover:bg-emerald-800 disabled:opacity-50"
-                            >
-                              {updatingId === complaint._id
-                                ? "Saving..."
-                                : "Assign Department"}
-                            </button>
+                                  Assign Department
+                                </label>
+                                <select
+                                  id={`department-${complaint._id}`}
+                                  value={departmentDrafts[complaint._id] || ""}
+                                  disabled={updatingId === complaint._id}
+                                  onChange={(e) =>
+                                    setDepartmentDrafts((previous) => ({
+                                      ...previous,
+                                      [complaint._id]: e.target.value,
+                                    }))
+                                  }
+                                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs outline-none transition-colors focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100 disabled:opacity-50"
+                                >
+                                  <option value="">Select a department</option>
+                                  {DEPARTMENTS.map((department) => (
+                                    <option key={department} value={department}>
+                                      {department}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button
+                                  type="button"
+                                  onClick={() => handleDepartmentUpdate(complaint._id)}
+                                  disabled={updatingId === complaint._id || !departmentDrafts[complaint._id]}
+                                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 py-3 text-xs font-bold text-white shadow-sm transition-colors hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                  {updatingId === complaint._id ? (
+                                    <>
+                                      <RefreshCw size={14} className="animate-spin" />
+                                      Assigning...
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Building2 size={14} />
+                                      Assign Department
+                                    </>
+                                  )}
+                                </button>
+                              </>
+                            )}
                           </div>
                         </td>
 
