@@ -171,8 +171,32 @@ exports.updateComplaintStatus = async (req, res) => {
       });
     }
 
-    complaint.status = status;
+    const previousStatus = complaint.status;
 
+    // Only record an event when the status actually changes.
+    if (previousStatus !== status) {
+      complaint.status = status;
+
+      const statusDescriptions = {
+        "Submitted": "Complaint has been submitted successfully.",
+        "Under Review": "The administration has started reviewing this complaint.",
+        "In Progress": "Action has started to resolve this complaint.",
+        "Resolved": "The complaint has been marked as resolved.",
+        "Rejected": "The complaint has been rejected by the administration.",
+      };
+
+      complaint.timeline.push({
+        action: `Status Changed: ${previousStatus} → ${status}`,
+        description: statusDescriptions[status],
+        status,
+        performedBy: req.user.id,
+        performedByName: req.user.name || "Admin",
+        role: req.user.role || "admin",
+        createdAt: new Date(),
+      });
+    }
+
+    // Recalculate priority
     const priority = calculatePriority({
       severity: complaint.severity,
       safetyRisk: complaint.aiAnalysis?.safetyRisk || "",
@@ -188,7 +212,9 @@ exports.updateComplaintStatus = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Complaint status updated successfully",
+      message: previousStatus === status
+        ? "Complaint status is already up to date"
+        : "Complaint status and timeline updated successfully",
       complaint,
       priority: {
         score: priority.priorityScore,
@@ -243,13 +269,30 @@ exports.assignDepartment = async (req, res) => {
       });
     }
 
-    complaint.department = department.trim();
+    const previousDepartment = complaint.department;
+    const newDepartment = department.trim();
+
+    if (previousDepartment !== newDepartment) {
+      complaint.department = newDepartment;
+
+      complaint.timeline.push({
+        action: "Department Assigned",
+        description: `Complaint department changed from ${previousDepartment || "Unassigned"} to ${newDepartment}.`,
+        status: complaint.status,
+        performedBy: req.user.id,
+        performedByName: req.user.name || "Admin",
+        role: req.user.role || "admin",
+        createdAt: new Date(),
+      });
+    }
 
     await complaint.save();
 
     return res.status(200).json({
       success: true,
-      message: "Department assigned successfully",
+      message: previousDepartment === newDepartment
+        ? "Complaint is already assigned to this department"
+        : "Department assigned and timeline updated successfully",
       complaint,
     });
 

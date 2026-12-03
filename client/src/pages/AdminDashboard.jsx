@@ -18,6 +18,7 @@ import {
   LogOut,
   MapPin,
   Calendar,
+  Map,
 } from "lucide-react";
 
 const STATUSES = [
@@ -263,6 +264,16 @@ export default function AdminDashboard() {
               <span className="hidden sm:inline">
                 Manage Departments
               </span>
+            </Link>
+
+            {/* VIEW COMPLAINT MAP BUTTON */}
+            <Link
+              to="/admin/map"
+              className="flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white transition hover:bg-emerald-700"
+              title="View complaint locations on map"
+            >
+              <Map size={17} />
+              <span className="hidden sm:inline">Complaint Map</span>
             </Link>
 
             <button

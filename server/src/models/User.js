@@ -32,8 +32,6 @@ const userSchema = new mongoose.Schema(
       default: "citizen",
     },
 
-    // Department assigned to department users.
-    // Citizens and admins do not need this field.
     department: {
       type: String,
       trim: true,
@@ -42,6 +40,12 @@ const userSchema = new mongoose.Schema(
       required: function () {
         return this.role === "department";
       },
+    },
+
+    // Account activation status
+    isActive: {
+      type: Boolean,
+      default: true,
     },
   },
   { timestamps: true }

@@ -9,7 +9,10 @@ const DEPARTMENT_STATUSES = [
   "Resolved",
 ];
 
+// ==========================================
 // GET DEPARTMENT DASHBOARD STATISTICS
+// ==========================================
+
 exports.getDepartmentStats = async (req, res) => {
   try {
     const department = req.user.department.trim();
@@ -81,7 +84,10 @@ exports.getDepartmentStats = async (req, res) => {
   }
 };
 
+// ==========================================
 // GET COMPLAINTS ASSIGNED TO THIS DEPARTMENT
+// ==========================================
+
 exports.getDepartmentComplaints = async (req, res) => {
   try {
     const department = req.user.department.trim();
@@ -151,7 +157,10 @@ exports.getDepartmentComplaints = async (req, res) => {
   }
 };
 
+// ==========================================
 // GET ONE COMPLAINT BELONGING TO THIS DEPARTMENT
+// ==========================================
+
 exports.getDepartmentComplaintById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -189,7 +198,10 @@ exports.getDepartmentComplaintById = async (req, res) => {
   }
 };
 
-// UPDATE STATUS OF A COMPLAINT BELONGING TO THIS DEPARTMENT
+// ==========================================
+// UPDATE DEPARTMENT COMPLAINT STATUS + TIMELINE
+// ==========================================
+
 exports.updateDepartmentComplaintStatus = async (req, res) => {
   try {
     const { id } = req.params;
@@ -210,8 +222,7 @@ exports.updateDepartmentComplaintStatus = async (req, res) => {
       });
     }
 
-    // The department is taken from the authenticated user,
-    // not from the request body.
+    // Restrict access to the authenticated user's department.
     const complaint = await Complaint.findOne({
       _id: id,
       department: req.user.department.trim(),
@@ -224,8 +235,33 @@ exports.updateDepartmentComplaintStatus = async (req, res) => {
       });
     }
 
-    complaint.status = status;
+    const previousStatus = complaint.status;
 
+    // Add timeline event only when the status changes.
+    if (previousStatus !== status) {
+      complaint.status = status;
+
+      const statusDescriptions = {
+        "Under Review":
+          "Department staff has started reviewing this complaint.",
+        "In Progress":
+          "Department staff has started working on this complaint.",
+        "Resolved":
+          "Department staff has marked this complaint as resolved.",
+      };
+
+      complaint.timeline.push({
+        action: `Status Changed: ${previousStatus} → ${status}`,
+        description: statusDescriptions[status],
+        status,
+        performedBy: req.user.id,
+        performedByName: req.user.name || "Department Staff",
+        role: req.user.role || "department",
+        createdAt: new Date(),
+      });
+    }
+
+    // Recalculate priority.
     const priority = calculatePriority({
       severity: complaint.severity,
       safetyRisk: complaint.aiAnalysis?.safetyRisk || "",
@@ -241,7 +277,10 @@ exports.updateDepartmentComplaintStatus = async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Complaint status updated successfully",
+      message:
+        previousStatus === status
+          ? "Complaint status is already up to date"
+          : "Complaint status and timeline updated successfully",
       complaint,
       priority: {
         score: priority.priorityScore,

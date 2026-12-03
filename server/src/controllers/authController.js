@@ -42,7 +42,6 @@ exports.register = async (req, res) => {
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     if (!emailPattern.test(normalizedEmail)) {
@@ -77,6 +76,7 @@ exports.register = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
       role: "citizen",
+      isActive: true,
     });
 
     const token = createToken(user._id);
@@ -91,6 +91,7 @@ exports.register = async (req, res) => {
         email: user.email,
         role: user.role,
         department: user.department || null,
+        isActive: user.isActive,
       },
     });
   } catch (error) {
@@ -147,6 +148,14 @@ exports.login = async (req, res) => {
       });
     }
 
+    // Prevent deactivated accounts from logging in
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been deactivated. Please contact the administrator.",
+      });
+    }
+
     const token = createToken(user._id);
 
     return res.status(200).json({
@@ -159,6 +168,7 @@ exports.login = async (req, res) => {
         email: user.email,
         role: user.role,
         department: user.department || null,
+        isActive: user.isActive,
       },
     });
   } catch (error) {
