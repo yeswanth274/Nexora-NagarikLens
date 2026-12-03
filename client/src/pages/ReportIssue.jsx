@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import API from "../api/axios";
 import {
   ArrowLeft,
   Camera,
@@ -256,26 +257,9 @@ export default function ReportIssue() {
     setSubmitting(true);
 
     try {
-      const response = await fetch(
-        "http://localhost:5000/api/complaints",
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-          body: formData,
-        }
-      );
+      const response = await API.post("/complaints", formData);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          data.message || "Complaint submission failed."
-        );
-      }
-
-      setSuccess(data.complaint);
+      setSuccess(response.data.complaint);
 
       setForm(INITIAL_FORM);
       setImage(null);
@@ -285,7 +269,9 @@ export default function ReportIssue() {
       }
     } catch (err) {
       setError(
-        err.message || "Unable to submit your complaint."
+        err.response?.data?.message ||
+          err.message ||
+          "Unable to submit your complaint."
       );
     } finally {
       setSubmitting(false);

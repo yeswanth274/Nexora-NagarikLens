@@ -1,5 +1,6 @@
 
 import { useEffect, useState } from "react";
+import API from "../api/axios";
 import { Link } from "react-router-dom";
 import {
   FileText,
@@ -17,8 +18,6 @@ import {
   UserRound,
   Building2,
 } from "lucide-react";
-
-const API_URL = "http://localhost:5000/api";
 
 function getStatusClass(status) {
   switch (status) {
@@ -185,21 +184,13 @@ export default function MyComplaints() {
       }
 
       try {
-        const response = await fetch(`${API_URL}/complaints/my`, {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        });
+        const response = await API.get("/complaints/my");
 
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.message || "Unable to load complaints");
-        }
-
-        setComplaints(data.complaints || []);
+        setComplaints(response.data.complaints || []);
       } catch (err) {
-        setError(err.message || "Something went wrong.");
+        setError(
+          err.response?.data?.message || err.message || "Something went wrong."
+        );
       } finally {
         setLoading(false);
       }
